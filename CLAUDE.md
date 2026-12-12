@@ -117,10 +117,11 @@ says it, the list points there. These are static pages on GitHub Pages with no s
 own, so the server factors say what holds here instead.
 
 1. **Codebase:** this repository is the one codebase of the LexiPower support, privacy and terms
-   pages; the app lives in `WordPower-app`. Code from another repository is moved or published as
-   a package, never copied by hand.
-2. **Dependencies:** the pages need no build; the CI checks install their tools by version in
-   `.github/workflows/ci.yml` (`axe-core@4.11.4`, `puppeteer@24` on Node 24). Nothing is assumed
+   pages; the app lives in `WordPower-app`. Code shared with another repository is vendored with
+   its source named, as `.github/scripts/brand-check.py` is (from `project-templates`).
+2. **Dependencies:** the pages need no build; the CI checks install their tools in
+   `.github/workflows/ci.yml` on Node 24: `axe-core@4.11.4` exactly, `puppeteer` to major 24 only,
+   and the brand check uses the runner's unpinned `python3` (both known gaps). Nothing is assumed
    from the Mac.
 3. **Config:** the pages have no settings or secrets; the brand rules CI checks are in
    `brand-rules.json`.
@@ -134,7 +135,8 @@ own, so the server factors say what holds here instead.
 9. **Disposability:** not a server here: every page is a static file, so any Pages server can
    serve it at any time.
 10. **Dev/prod parity:** a local run serves the same files from the repository root that Pages
-    serves, and the accessibility check runs the same script locally and in CI (above).
+    serves, and the accessibility check runs the same script, `.github/a11y/axe-check.mjs`, with
+    the same package versions locally and in CI (see "Accessibility").
 11. **Logs:** not a server here: the pages keep no logs, and each check's output is in its Actions
     run.
 12. **Admin processes:** one-off tasks (a new page, an accessibility exception in
