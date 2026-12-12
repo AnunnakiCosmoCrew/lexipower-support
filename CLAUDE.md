@@ -82,8 +82,8 @@ is no inline `<style>` any more.
 ## Production does not depend on a local machine
 
 The founder's rule for every Luvita repository (2026-12-12): production is as independent of any
-local environment as it can be. It is the Twelve-Factor App approach (dev/prod parity, settings in
-the environment) plus infrastructure as code.
+local environment as it can be. It is the Twelve-Factor App approach (all twelve factors, listed at
+the end of this section) plus infrastructure as code.
 
 Apply each point where it fits this repository. A static site, a library or an app that runs on
 the user's own device has no live server, but its build and release still come from CI. Where a
@@ -109,3 +109,36 @@ states today's setup: work towards the goal and don't break today's setup.
 - A pull request that adds a step only one machine can do (a deploy or release by hand, a setting
   or secret in a local file, a path on one machine, a scheduled job on the Mac) says why in its
   body. The review treats a missing reason as a finding.
+
+### The twelve factors here
+
+All twelve Twelve-Factor rules, one line each for this repository. Where a line above already
+says it, the list points there. These are static pages on GitHub Pages with no server of their
+own, so the server factors say what holds here instead.
+
+1. **Codebase:** this repository is the one codebase of the LexiPower support, privacy and terms
+   pages; the app lives in `WordPower-app`. Code shared with another repository is vendored with
+   its source named, as `.github/scripts/brand-check.py` is (from `project-templates`).
+2. **Dependencies:** the pages need no build; the CI checks install their tools in
+   `.github/workflows/ci.yml` on Node 24: `axe-core@4.11.4` exactly, `puppeteer` to major 24 only,
+   and the brand check uses the runner's unpinned `python3` (both known gaps). Nothing is assumed
+   from the Mac.
+3. **Config:** the pages have no settings or secrets; the brand rules CI checks are in
+   `brand-rules.json`.
+4. **Backing services:** none; the pages are self-contained HTML and `_style.css`.
+5. **Build, release, run:** no build step: a merge to `main` is the release, and GitHub Pages
+   serves that commit's files as they are (above). Nothing is changed by hand where it runs.
+6. **Processes:** not a server here: the pages are static files and keep no state.
+7. **Port binding:** not a server here: GitHub Pages serves the pages at
+   `https://cosmocrew.dev/lexipower-support/`.
+8. **Concurrency:** not a server here: GitHub Pages carries the load.
+9. **Disposability:** not a server here: every page is a static file, so any Pages server can
+   serve it at any time.
+10. **Dev/prod parity:** a local run serves the same files from the repository root that Pages
+    serves, and the accessibility check runs the same script, `.github/a11y/axe-check.mjs`, with
+    the same package versions locally and in CI (see "Accessibility").
+11. **Logs:** not a server here: the pages keep no logs, and each check's output is in its Actions
+    run.
+12. **Admin processes:** one-off tasks (a new page, an accessibility exception in
+    `.github/a11y/allowlist.json`) are commits through a pull request and CI, never an edit on the
+    live site.
